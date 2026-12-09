@@ -22,4 +22,4 @@ It seems that the people who once dealt with extreme scarcity have been given ac
 
 Now, as always, the Achilles heel of the content creator is an aversion to thinking. To feeling the friction of engaging the brain muscle. In the old days, as we built things up, we copy-pasted because we didn't want to think. Now we prompt for the same reason: we don't want to think in order to pare things down.
 
-Nothing has changed. It's the work that sets us apart.
+Nothing has changed. It was always the work that set things apart. And for now, it still is.

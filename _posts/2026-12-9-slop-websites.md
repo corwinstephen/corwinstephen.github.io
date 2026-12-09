@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Abundance has recreated the problems of scarcity"
+title: "On making websites with Claude"
 date: 2026-12-9 12:00:00 -0800
 categories:
   - technology

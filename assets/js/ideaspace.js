@@ -1,12 +1,13 @@
-// "Ideaspace, before and after AI": particles turning in many small eddies across the whole width.
+// "Ideaspace, before AI" and "Ideaspace, after AI": particles turning in many small eddies across the whole width.
 // Further down the page, sweepers named Claude, ChatGPT and Gemini stand at an edge that keeps narrowing
-// and sweep back every particle that leans out, until all of them form one column as wide as the post's text.
+// and sweep back every particle that leans out, until all of them form one column as wide as the line of text below it.
 // Progress comes from how far the reader has scrolled through the figure; time keeps the particles moving.
 (() => {
   const fig = document.querySelector(".ideaspace");
   if (!fig) return;
   const canvas = fig.querySelector("canvas");
-  const column = fig.closest("article.post");
+  // The column ends exactly as wide as the line of text below the scene.
+  const line = document.querySelector(".ideaspace-after");
   // The theme scrolls inside its own box (.w), not the window.
   const scroller = fig.closest(".w") || document.scrollingElement;
   const isDoc = scroller === document.scrollingElement;
@@ -113,8 +114,7 @@
     }
     ctx.globalAlpha = 1;
   }
-  // The column ends exactly as wide as the post's text, so the two line up.
-  const textHalf = () => { const r = column.getBoundingClientRect(), c = canvas.getBoundingClientRect(); return [r.left - c.left + r.width / 2, r.width / 2]; };
+  const textHalf = () => { const r = line.getBoundingClientRect(), c = canvas.getBoundingClientRect(); return [r.left - c.left + r.width / 2, r.width / 2]; };
   const randomEddy = (R, x, y, r) => ({ x, y, r, out: 0.18, ring: 0.6, rot: R() < 0.5 ? 1 : -1, k: 2 + ((R() * 8) | 0), petal: 0.25 + R() * 0.65, spiral: (R() - 0.5) * 0.6, spin: (R() - 0.5) * 1.6, ph: R() * 6.28 });
 
   function scene(sc) {
@@ -149,6 +149,7 @@
           x += (v[0] / m) * s; y += (v[1] / m) * s;
         }
         const P = paths[Math.min(BINS - 1, (alpha * BINS) | 0)], r = p.size;
+        if (sc.edge) x = sc.edge(x, r, st);
         P.moveTo(x + r, y); P.arc(x, y, r, 0, 6.283);
       }
       ctx.fillStyle = INK;
@@ -208,6 +209,8 @@
       }
       for (const m of st.men) broom(m.push, x, y, v, 2.2);
     },
+    // At the end the column's sides are straight, exactly as wide as the line below.
+    edge: (x, r, st) => lerp(x, clamp(x, cx - hw + r, cx + hw - r), st.late),
     figures: (st) => st.men,
   });
 })();

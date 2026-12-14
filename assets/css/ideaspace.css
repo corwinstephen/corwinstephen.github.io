@@ -1,0 +1,40 @@
+/* "Ideaspace, before and after AI": a scroll-driven canvas scene inside a post.
+   The scene spans the whole width of the page while the post keeps its narrow column;
+   --ideaspace-w is set from the scrolling box's width by ideaspace.js. */
+.ideaspace {
+  --paper: white;
+  --ink: black;
+  --faint: black;
+  --mono: "Courier New", Courier, monospace;
+  position: relative;
+  width: var(--ideaspace-w, 100vw);
+  margin: 3rem 0 3rem calc(50% - var(--ideaspace-w, 100vw) / 2);
+  height: 460vh;
+}
+
+.ideaspace .stick {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.ideaspace canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ideaspace figcaption {
+  position: absolute;
+  left: 50%;
+  bottom: 2rem;
+  transform: translateX(-50%);
+  width: var(--post-col);
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
+.ideaspace figcaption span {
+  background: var(--paper);
+}

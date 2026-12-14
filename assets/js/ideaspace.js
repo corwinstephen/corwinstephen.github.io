@@ -89,31 +89,70 @@
     return lerp(at(k - 1), at(k), smooth(0, 0.4, u - k));
   };
   const steady = (t, ph) => 1.3 + 0.5 * Math.sin(t * 2.1 + ph * 2.3);
-  // Thin line work: an open head, one curve for the body, one line for the front leg, one for arm and broom.
+  // Thin line work: an open head, one curve for the body, one line for the front leg, then whatever the
+  // worker is doing with their arm. Everything moves in quick steps, like footage of a job sped up.
   const FIG = 1.1;
-  function drawBroomer(ctx, s, w) {
+  const HAMMER = 0.5, SHOVE = 0.45; // seconds per blow, per shove
+  const hammerUp = (t, ph) => frac(t / HAMMER + ph * 0.31) < 0.6;
+  const shoving = (t, ph) => frac(t / SHOVE + ph * 0.43) < 0.5;
+  function drawWorker(ctx, s, w) {
     const alpha = s.alpha ?? 1; if (alpha < 0.02) return;
-    const d = s.d ?? (s.fx >= 0 ? 1 : -1), i = s.i ?? swing(s.t, s.ph).i, { x, y } = s, P = new Path2D();
+    const d = s.d ?? (s.fx >= 0 ? 1 : -1), { t, ph, kind } = s, y = s.y, P = new Path2D();
+    const x = s.x + (kind === "shove" && shoving(t, ph) ? d * 3 : 0);
     const X = (u) => x + d * u;
-    P.moveTo(X(0.5), y - 22); P.quadraticCurveTo(X(-0.6), y - 10.5, X(-5), y);
-    P.moveTo(X(0.6), y - 11); P.lineTo(X(6), y);
-    P.moveTo(X(0) + 3, y - 26.5); P.arc(X(0), y - 26.5, 3, 0, 6.283);
-    const a = SWING[i], ux = Math.cos(a), uy = Math.sin(a), [bx, by] = broomAt(i);
-    P.moveTo(X(SX - ux * 5), y + SY - uy * 5); P.lineTo(X(bx), y + by);
-    P.moveTo(X(bx - 4), y + by + 0.5); P.lineTo(X(bx + 4), y + by + 0.5);
+    if (kind === "shove") { // leaning into it
+      P.moveTo(X(6), y - 19.5); P.quadraticCurveTo(X(1.5), y - 9, X(-10), y);
+      P.moveTo(X(2.5), y - 9.5); P.lineTo(X(5), y);
+      P.moveTo(X(8) + 3, y - 23.5); P.arc(X(8), y - 23.5, 3, 0, 6.283);
+    } else {
+      P.moveTo(X(0.5), y - 22); P.quadraticCurveTo(X(-0.6), y - 10.5, X(-5), y);
+      P.moveTo(X(0.6), y - 11); P.lineTo(X(6), y);
+      P.moveTo(X(0) + 3, y - 26.5); P.arc(X(0), y - 26.5, 3, 0, 6.283);
+    }
+    if (kind === "sweep") { // arm and broom, one piece, and the broom's head
+      const i = swing(t, ph).i, a = SWING[i], ux = Math.cos(a), uy = Math.sin(a), [bx, by] = broomAt(i);
+      P.moveTo(X(SX - ux * 5), y + SY - uy * 5); P.lineTo(X(bx), y + by);
+      P.moveTo(X(bx - 4), y + by + 0.5); P.lineTo(X(bx + 4), y + by + 0.5);
+    } else if (kind === "hose") { // arm out to the nozzle, the hose trailing back to the ground, and the spray
+      P.moveTo(X(1), y - 19); P.lineTo(X(9), y - 15); P.lineTo(X(13), y - 16);
+      P.moveTo(X(9), y - 15); P.quadraticCurveTo(X(-3), y - 5, X(-12), y);
+      const k = Math.floor(t * 14 + ph * 3);
+      for (let j = 0; j < 3; j++) {
+        const a = (j - 1) * 0.22 + 0.06, r = 4 + (((k + j * 2) % 4) + 4) % 4 * 3.5;
+        P.moveTo(X(13 + Math.cos(a) * r), y - 16 + Math.sin(a) * r);
+        P.lineTo(X(13 + Math.cos(a) * (r + 2.5)), y - 16 + Math.sin(a) * (r + 2.5));
+      }
+    } else if (kind === "hammer") { // raised behind the head, then brought down in front, and the blow
+      const up = hammerUp(t, ph), a = up ? -1.85 : 0.55, ux = Math.cos(a), uy = Math.sin(a);
+      const hx = 1 + ux * 17, hy = -19 + uy * 17;
+      P.moveTo(X(1), y - 19); P.lineTo(X(hx), y + hy);
+      P.moveTo(X(hx - uy * 3.5), y + hy + ux * 3.5); P.lineTo(X(hx + uy * 3.5), y + hy - ux * 3.5);
+      if (!up) { P.moveTo(X(hx + 4), y + hy - 4); P.lineTo(X(hx + 7), y + hy - 7); P.moveTo(X(hx + 5), y + hy + 1); P.lineTo(X(hx + 9), y + hy + 1); }
+    } else if (kind === "shove") { // arm straight out, palm flat against the crowd
+      P.moveTo(X(5), y - 17); P.lineTo(X(15), y - 18);
+      P.moveTo(X(15), y - 20.5); P.lineTo(X(15), y - 15.5);
+    }
     ctx.globalAlpha = alpha; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.save(); ctx.translate(x, y); ctx.scale(FIG, FIG); ctx.translate(-x, -y);
+    ctx.save(); ctx.translate(s.x, y); ctx.scale(FIG, FIG); ctx.translate(-s.x, -y);
     ctx.strokeStyle = PAPER; ctx.lineWidth = 4; ctx.stroke(P);
     ctx.strokeStyle = INK; ctx.lineWidth = 1.45; ctx.stroke(P);
     ctx.restore();
     if (s.name) {
       ctx.font = FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      const tw = ctx.measureText(s.name).width, lx = clamp(x, tw / 2 + 4, w - tw / 2 - 4);
+      const tw = ctx.measureText(s.name).width, lx = clamp(s.x, tw / 2 + 4, w - tw / 2 - 4);
       ctx.fillStyle = PAPER; ctx.fillRect(lx - tw / 2 - 5, y + 5, tw + 10, 15);
       ctx.fillStyle = FAINT; ctx.fillText(s.name, Math.round(lx), Math.round(y + 13));
     }
     ctx.globalAlpha = 1;
   }
+  // How hard each kind of work pushes. It swells and eases rather than snapping, because every particle's
+  // path is worked out afresh each frame and a snap would make them all jump.
+  const effort = {
+    sweep: (t, ph) => steady(t, ph),
+    hose: (t, ph) => 1.5 + 0.2 * Math.sin(t * 9 + ph),
+    hammer: (t, ph) => 1 + 0.8 * Math.cos(6.283 * (t / HAMMER + ph * 0.31 - 0.8)),
+    shove: (t, ph) => 1.2 + 0.6 * Math.cos(6.283 * (t / SHOVE + ph * 0.43 - 0.25)),
+  };
   const textHalf = () => { const r = line.getBoundingClientRect(), c = canvas.getBoundingClientRect(); return [r.left - c.left + r.width / 2, r.width / 2]; };
   const randomEddy = (R, x, y, r) => ({ x, y, r, out: 0.18, ring: 0.6, rot: R() < 0.5 ? 1 : -1, k: 2 + ((R() * 8) | 0), petal: 0.25 + R() * 0.65, spiral: (R() - 0.5) * 0.6, spin: (R() - 0.5) * 1.6, ph: R() * 6.28 });
 
@@ -155,7 +194,7 @@
       ctx.fillStyle = INK;
       for (let b = 0; b < BINS; b++) { ctx.globalAlpha = ((b + 1) / BINS) * 0.85; ctx.fill(paths[b]); }
       ctx.globalAlpha = 1;
-      for (const s of sc.figures(st)) drawBroomer(ctx, s, w);
+      for (const s of sc.figures(st)) drawWorker(ctx, s, w);
     };
     fit();
     let vis = false, last = 0;
@@ -168,9 +207,17 @@
   // How far through the figure the reader is, 0 to 1; reduced motion gets three still stages instead.
   const stage = (v, n) => (REDUCED ? Math.min(n - 1, Math.floor(v * n)) / (n - 1) : v);
 
-  // Three currents, one column.
+  // Everyone at work on one column: six workers down each side, each doing their own kind of work.
+  const WORKERS = [
+    ["Claude", -1, "sweep"], ["ChatGPT", 1, "hammer"],
+    ["Copilot", -1, "hose"], ["Gemini", 1, "sweep"],
+    ["Grok", -1, "hammer"], ["Meta AI", 1, "shove"],
+    ["Mistral", -1, "shove"], ["Perplexity", 1, "hose"],
+    ["DeepSeek", -1, "sweep"], ["Qwen", 1, "hammer"],
+    ["Pi", -1, "hose"], ["Kimi", 1, "shove"],
+  ];
+  const PER_SIDE = WORKERS.length / 2, FIG_H = 58; // a figure and its name, top to bottom
   let W, H, cx, hw, eddies;
-  const MEN = [["Claude", -1, 0.24], ["ChatGPT", 1, 0.5], ["Gemini", -1, 0.76]];
   scene({
     seed: 23,
     layout(w, h) {
@@ -184,11 +231,14 @@
       const top = fig.getBoundingClientRect().top - viewTop();
       const p = stage(clamp(-top / (fig.offsetHeight - scroller.clientHeight), 0, 1), 3);
       const e = smooth(0.08, 0.85, p), late = smooth(0.75, 0.95, p), edge = lerp(W * 0.44, hw, e), a = smooth(0.04, 0.3, p);
-      // Claude, ChatGPT and Gemini stand at the edge of what's allowed, which narrows as you scroll, and push back in.
-      const men = MEN.map(([name, side, fy], i) => {
-        const y = (fy + 0.07 * spot(t, i)) * H, py = (fy + 0.07 * glide(t, i)) * H;
-        return { x: cx + side * (edge + 26), y: y + 14, fx: -side, fy: 0, t, ph: i, alpha: a, name,
-          push: { x: cx + side * (edge + 4), y: py, r: H * 0.13, fx: -side, fy: 0.15, k: a * (1 - late) * steady(t, i) } }; // once everyone is in, there's nothing left to push
+      // They stand at the edge of what's allowed, which narrows as you scroll, and push back in. Each hops
+      // between spots now and then, never far enough to reach the next worker on that side.
+      const gap = (0.88 * H) / PER_SIDE, hop = clamp((gap - FIG_H) / 2, 0, 0.025 * H);
+      const men = WORKERS.map(([name, side, kind], i) => {
+        const j = i >> 1, base = (0.06 + (0.88 * (j + (side < 0 ? 0.25 : 0.75))) / PER_SIDE) * H;
+        const y = base + hop * spot(t, i), py = base + hop * glide(t, i);
+        return { x: cx + side * (edge + 26), y: y + 14, fx: -side, fy: 0, t, ph: i, alpha: a, name, kind,
+          push: { x: cx + side * (edge + 4), y: py, r: gap * 0.5, fx: -side, fy: 0.15, k: a * (1 - late) * effort[kind](t, i) } }; // once everyone is in, there's nothing left to push
       });
       return { t, p, e, late, men };
     },

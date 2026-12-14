@@ -12,9 +12,11 @@
   height: 460vh;
 }
 
+/* The theme's scrolling box (.w) has 2rem of padding, and a sticky box stops at that padding,
+   so it is pulled up by the same amount to pin the scene to the very top of the screen. */
 .ideaspace .stick {
   position: sticky;
-  top: 0;
+  top: -2rem;
   height: 100vh;
 }
 

@@ -6,9 +6,8 @@ layout: home
 ---
 
 - [Plastics Podcast](https://plasticspod.org)
-- [ddriftt](https://ddriftt.com)
 - [Grant Hand](https://granthand.co)
+- [ddriftt](https://ddriftt.com)
 - [Textures](./textures)
 - [An empty lot](./lot)
 - [Compositions](./odds_and_ends)
-- [Email](mailto:me@stephencorwin.com)

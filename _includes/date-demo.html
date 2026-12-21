@@ -1,0 +1,15 @@
+<script>
+  // Local preview only. Future dates are examples, never links to real posts.
+  (() => {
+    const total = Math.min(100, Number(new URLSearchParams(location.search).get("demo")));
+    const nav = document.querySelector(".dates");
+    const topics = ["technology", "water", "creativity", "ecology"];
+    for (let i = nav.children.length; i < total; i++) {
+      const sample = document.createElement("a");
+      sample.dataset.topics = topics[i % topics.length];
+      sample.textContent = new Date(Date.UTC(2027, 0, 1 + i * 7)).toISOString().slice(0, 10);
+      sample.title = "Sample date · " + sample.dataset.topics;
+      nav.prepend(sample);
+    }
+  })();
+</script>

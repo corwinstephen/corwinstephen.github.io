@@ -2,40 +2,29 @@
 layout: default
 ---
 
-<header class="site-mark">
-  <h1>
-    {{ site.description | strip | replace: ".", "" }}<span class="drift-dot">.</span>
-  </h1>
-</header>
+<div class="home">
+  <header class="site-mark">
+    <h1>{{ site.description | strip | replace: ".", "" }}<span class="drift-dot">.</span></h1>
+  </header>
 
-<!-- {%-include menu_item.html collection=site.data.menu.entries-%} -->
-
-<nav class="site-nav">
   {% if site.posts.size > 0 %}
-  <p class="site-posts">
-    {% for post in site.posts %}
-    <a href="{{ post.url | relative_url }}">{{ post.date | date: site.theme_config.date_format }}</a>
-    {% endfor %}
-  </p>
+    <nav class="dates" aria-label="Blog posts">
+      {% for post in site.posts %}
+        {% assign date = post.date | date: site.theme_config.date_format %}
+        <a href="{{ post.url | relative_url }}"
+           data-topics="{{ post.categories | concat: post.tags | join: ',' | escape }}"
+           aria-label="{{ date }} – {{ post.title | escape }}"
+           title="{{ post.title | escape }}">{{ date }}</a>
+      {% endfor %}
+    </nav>
+    {% if jekyll.environment == "development" %}
+      {% include date-demo.html %}
+    {% endif %}
+    <script src="{{ '/assets/js/dates.js' | relative_url }}"></script>
   {% endif %}
-  <div class="site-nav-row">
+
+  <nav class="site-nav" aria-label="Other links">
     {{ content }}
-    <span class="site-copy">© {{ 'now' | date: '%Y' }}</span>
-  </div>
-</nav>
-
-<script>
-  (function () {
-    var seps = "ふくざつけい";
-    var row = document.querySelector(".site-nav-row");
-    if (!row) return;
-
-    var targets = Array.prototype.slice.call(row.querySelectorAll("li")).slice(1);
-    var copy = row.querySelector(".site-copy");
-    if (copy) targets.push(copy);
-
-    targets.forEach(function (el, i) {
-      el.style.setProperty("--sep", '"' + seps[i % seps.length] + '"');
-    });
-  })();
-</script>
+  </nav>
+  <footer>{{ site.email }} &nbsp; © {{ 'now' | date: '%Y' }}</footer>
+</div>

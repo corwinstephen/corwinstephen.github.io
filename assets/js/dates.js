@@ -1,4 +1,5 @@
 (() => {
+  if (!window.ResizeObserver) return;
   const nav = document.querySelector(".dates");
   const posts = [...nav.querySelectorAll("a")].reverse().map((link, id) => ({
     link, id, topics: link.dataset.topics.split(",")

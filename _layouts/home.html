@@ -3,6 +3,16 @@ layout: default
 ---
 
 <div class="home">
+  <script>
+    // Keep the column measurable while the fonts and date tree load.
+    // With JavaScript disabled, the original links stay visible.
+    const home = document.currentScript.parentElement;
+    home.style.visibility = "hidden";
+    window.addEventListener("load", async () => {
+      await document.fonts.ready;
+      requestAnimationFrame(() => home.style.removeProperty("visibility"));
+    }, { once: true });
+  </script>
   <header class="site-mark">
     <h1>{{ site.description | strip | replace: ".", "" }}<span class="drift-dot">.</span></h1>
   </header>
@@ -20,7 +30,7 @@ layout: default
     {% if jekyll.environment == "development" %}
       {% include date-demo.html %}
     {% endif %}
-    <script src="{{ '/assets/js/dates.js' | relative_url }}"></script>
+    <script defer src="{{ '/assets/js/dates.js' | relative_url }}"></script>
   {% endif %}
 
   <nav class="site-nav" aria-label="Other links">

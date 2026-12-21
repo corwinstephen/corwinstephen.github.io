@@ -1,0 +1,8 @@
+<header class="post-meta">
+  <a class="post-back" href="{{ "/" | relative_url }}" aria-label="Home">&lt;&lt;</a>
+  {% if include.post %}
+    <time datetime="{{ page.date }}">{{ page.date | date: site.theme_config.date_format }}</time>
+  {% elsif page.title and page.hide_title != true %}
+    <h1>{{ page.title | escape }}</h1>
+  {% endif %}
+</header>

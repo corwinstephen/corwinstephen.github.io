@@ -1,11 +1,7 @@
 ---
 layout: default
 ---
-<a href="/">Go back</a>
-{% unless page.hide_title %}
-<header>
-  <h1>{{ page.title }}</h1>
-</header>
-{% endunless %}
+
+{% include page-header.html %}
 
 {{ content }}

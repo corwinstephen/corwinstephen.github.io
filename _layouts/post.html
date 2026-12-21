@@ -3,10 +3,7 @@ layout: default
 ---
 
 <article class="post">
-  <p class="post-meta">
-    <a class="post-back" href="{{ "/" | relative_url }}">&lt;&lt;</a>
-    <time datetime="{{ page.date }}">{{ page.date | date: site.theme_config.date_format }}</time>
-  </p>
+  {% include page-header.html post=true %}
 
   {{ content }}
 </article>

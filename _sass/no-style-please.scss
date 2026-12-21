@@ -70,15 +70,16 @@ body {
     }
   }
 
-  time {
-    margin-left: auto;
+  h1 {
+    margin: 0;
+    font-size: 1.15rem;
   }
 }
 
-.post, .home {
+.post, .home, .post-meta {
   --post-col: 22.5rem;
   max-width: var(--post-col);
-  margin: 0 auto;
+  margin-inline: auto;
 
   @media (max-width: 40rem) {
     --post-col: 17.5rem;
@@ -222,14 +223,20 @@ li {
   font-size: 0.9rem;
 
   h1 { margin: 0; font-size: 1.5rem; }
-  .site-nav a { color: black; }
+  .site-nav {
+    align-self: center;
+    width: max-content;
+    font-size: min(1em, 3.35vw);
+
+    a { color: black; }
+  }
   footer { font-size: 0.8rem; }
 
   ul {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: 0.35rem 1rem;
+    gap: min(1rem, 2vw);
+    margin: 0.35rem 0;
     padding: 0;
     list-style: none;
     text-transform: uppercase;
@@ -332,7 +339,7 @@ ul {
   .home {
     font-size: 0.8rem;
 
-    ul { gap: 0 0.75rem; margin: 0.4rem 0; }
+    ul { margin: 0.4rem 0; }
     li { margin: 0.1rem 0; }
   }
 }

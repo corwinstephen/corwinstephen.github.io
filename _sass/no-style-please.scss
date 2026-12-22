@@ -343,3 +343,23 @@ ul {
     li { margin: 0.1rem 0; }
   }
 }
+
+.textures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 46rem;
+  margin: 0 auto 2rem;
+
+  > div + div { padding-top: 33%; }
+  a { display: block; }
+  a + a { margin-top: 1rem; }
+
+  img {
+    margin: 0;
+    width: 100%;
+    height: auto;
+
+    &:not([width]) { aspect-ratio: auto 3 / 4; }
+  }
+}

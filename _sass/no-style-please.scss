@@ -365,50 +365,114 @@ ul {
 }
 
 .shoji {
-  max-width: 46rem;
-  margin: 0 auto 3rem;
-  font-size: 0.6875rem;
-  line-height: 1.4;
+  --rail: 1.375rem;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  grid-template-areas: "paper screen lattice" "roll screen joint";
+  gap: var(--rail);
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 4rem 0;
+  font-size: clamp(0.625rem, 0.8vw, 0.6875rem);
+  line-height: var(--rail);
 
   figure {
-    display: grid;
-    gap: 0.4rem;
-    margin: 0 0 clamp(3rem, 9vw, 6rem);
-  }
-
-  img {
-    width: 100%;
-    height: auto;
+    position: relative;
+    min-width: 0;
     margin: 0;
   }
 
-  .shoji-top figcaption { grid-row: 1; }
-  .shoji-bottom { text-align: right; }
+  .panel-1 { grid-area: paper; }
+  .panel-2 { grid-area: roll; }
+  .panel-3 { grid-area: screen; }
+  .panel-4 { grid-area: lattice; }
+  .panel-5 { grid-area: joint; }
 
-  .shoji-right { margin-left: auto; }
-  .shoji-left figcaption { grid-row: 1; }
+  a { position: absolute; inset: 0; }
 
-  @media (min-width: 23rem) {
-    .shoji-left, .shoji-right {
-      position: relative;
-      max-width: 32rem;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+  }
 
-      figcaption {
-        position: absolute;
-        writing-mode: vertical-rl;
-        top: 0;
-        bottom: 0;
-        text-wrap: balance;
-      }
+  // Each span follows one edge. Keep the turn between whole words.
+  span {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  @mixin up { writing-mode: vertical-rl; transform: rotate(180deg); }
+  @mixin down { writing-mode: vertical-rl; }
+
+  .panel-1 {
+    min-height: 40ch;
+    span:first-child { @include up; right: 100%; top: 0; }
+    span:nth-child(2) { bottom: 100%; left: 0; }
+    span:last-child { @include down; left: 100%; top: 0; }
+  }
+
+  .panel-2 {
+    span:first-child { @include up; right: 100%; top: 0; }
+    span:last-child { bottom: 100%; left: 0; }
+  }
+
+  .panel-3 {
+    span:first-child { bottom: 100%; right: 25ch; }
+    span:nth-child(2) { bottom: 100%; right: 0; }
+    span:nth-child(3) { @include down; left: 100%; top: 0; }
+    span:last-child { @include down; left: 100%; top: 23ch; }
+  }
+
+  .panel-4 {
+    span:first-child { top: 100%; right: 0; }
+    span:last-child { @include up; left: 100%; bottom: 0; }
+  }
+
+  .panel-5 {
+    min-height: 40ch;
+    span { top: 100%; right: 0; }
+  }
+
+  @media (max-width: 72rem) {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "paper roll" "screen screen" "lattice joint";
+    max-width: 36rem;
+    padding: 2rem 0;
+
+    @media (max-width: 24rem) {
+      margin-inline: -0.625rem;
+      font-size: clamp(0.5625rem, 2.9vw, 0.625rem);
     }
 
-    .shoji-right { margin-right: 2.5rem; }
-    .shoji-left { margin-left: 2.5rem; }
-    .shoji-right figcaption { left: calc(100% + 0.4rem); }
+    .panel-1 {
+      min-height: 49ch;
+      span:nth-child(2) { width: calc(200% + var(--rail)); text-align: center; }
+      span:last-child { left: calc(200% + var(--rail)); }
+    }
 
-    .shoji-left figcaption {
-      right: calc(100% + 0.4rem);
-      transform: rotate(180deg);
+    .panel-2 {
+      span:first-child { writing-mode: horizontal-tb; transform: none; top: 100%; right: 100%; }
+      span:last-child { @include up; left: auto; right: 100%; bottom: 0; }
+    }
+
+    .panel-3 {
+      min-height: clamp(42ch, 62vw, 24rem);
+      span:first-child { @include down; right: 100%; top: 0; bottom: auto; }
+      span:nth-child(2) { top: 100%; bottom: auto; right: calc(50% - 0.5ch); }
+      span:nth-child(3) { writing-mode: horizontal-tb; left: calc(50% + 0.5ch); top: 100%; }
+      span:last-child { @include up; top: auto; bottom: 0; }
+    }
+
+    .panel-4 {
+      min-height: 45ch;
+      span:first-child { @include down; top: 0; right: 100%; }
+      span:last-child { writing-mode: horizontal-tb; transform: none; left: 0; top: 100%; bottom: auto; }
+    }
+
+    .panel-5 {
+      span { @include down; right: 100%; top: 0; }
     }
   }
 }

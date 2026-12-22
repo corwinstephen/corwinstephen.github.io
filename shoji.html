@@ -3,32 +3,33 @@ layout: page
 title: Shoji
 photos:
   - file: DSC03152.jpg
-    edge: bottom
     alt: Sunlight falling across a sheet of paper on a wooden table
-    caption: My intention for this project was to use paper made from local plants in place of washi (mulberry paper), which is traditional.
+    caption: My intention for this project was to|use paper made from local plants in place of washi|(mulberry paper), which is traditional.
   - file: DSC03173.jpg
-    edge: right
     alt: A roll of translucent paper beside a paper-covered frame
-    caption: There's a woman here on the island who makes beautiful paper from daphne
+    caption: There's a woman here on|the island who makes beautiful paper from daphne
   - file: DSC03208.jpg
-    edge: top
     alt: A wooden shoji screen hanging in a sunlit window
-    caption: Her operation is small and this season was a short one for her. I unfortunately wasn't able to source enough from her this year.
+    caption: Her operation is small and this season|was a short one for her.|I unfortunately wasn't|able to source enough from her this year.
   - file: DSC03219.jpg
-    edge: left
     alt: An angled view of light and shadow across the wooden lattice
-    caption: That's okay. The Japanese aesthetic is built around accepting things as they are.
+    caption: That's okay. The Japanese aesthetic is built|around accepting things as they are.
   - file: DSC03226.jpg
-    edge: bottom
     alt: A close view of the wooden joint and the texture of the backlit paper
     caption: I will try again next year.
 ---
 <div class="shoji">
   {% for photo in page.photos %}
-    <figure class="shoji-{{ photo.edge }}">
-      <img src="{{ '/assets/img/shoji/' | append: photo.file | relative_url }}"
-           width="2048" height="1365" alt="{{ photo.alt | escape }}"{% unless forloop.first %} loading="lazy"{% endunless %}>
-      <figcaption>{{ photo.caption | escape }}</figcaption>
+    <figure class="panel-{{ forloop.index }}">
+      {% assign src = '/assets/img/shoji/' | append: photo.file | relative_url %}
+      <a href="{{ src }}">
+        <img src="{{ src }}"
+             width="2048" height="1365" alt="{{ photo.alt | escape }}"{% unless forloop.first %} loading="lazy"{% endunless %}>
+      </a>
+      <figcaption>
+        {% assign parts = photo.caption | split: '|' %}
+        {% for part in parts %}<span>{{ part | escape }}</span> {% endfor %}
+      </figcaption>
     </figure>
   {% endfor %}
 </div>

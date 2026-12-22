@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /assets/img/blog/small-farm-squash-blossoms.jpg
 title: "small farmsBa"
 date: 2026-8-11 22:40:00 -0700
 categories:

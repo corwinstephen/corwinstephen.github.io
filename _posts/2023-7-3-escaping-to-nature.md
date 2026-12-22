@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /assets/og/escaping.jpg
 title:  "escaping to nature"
 date:   2023-7-3 22:40:00 -0500
 categories:

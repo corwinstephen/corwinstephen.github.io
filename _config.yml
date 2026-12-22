@@ -22,10 +22,25 @@ title: Stephen Corwin
 email: me@stephencorwin.com
 description: >- # this means to ignore newlines until "baseurl:"
   No absolutes.
-baseurl: "/" # the subpath of your site, e.g. /blog
+baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://stephencorwin.com" # the base hostname & protocol for your site, e.g. http://example.com
 twitter_username: stephen_corwin
 github_username: corwinstephen
+
+# Fallback for pages without their own sharing image.
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/og/home.png
+
+exclude:
+  - AGENTS.md
+  - CNAME
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
 
 # Build settings
 remote_theme: riggraz/no-style-please

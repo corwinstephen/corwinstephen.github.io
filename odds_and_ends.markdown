@@ -1,5 +1,6 @@
 ---
 layout: page
+image: /assets/og/tea-song.png
 title: Compositions
 ---
 

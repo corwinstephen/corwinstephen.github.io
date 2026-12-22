@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /assets/og/motel.jpg
 title: "creation, consumption"
 date: 2026-12-21 10:00:00 -0800
 categories:

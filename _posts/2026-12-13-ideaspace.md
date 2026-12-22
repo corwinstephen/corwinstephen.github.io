@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /assets/og/ideaspace.png
 title: "Ideaspace"
 date: 2026-12-13 00:00:00 -0800
 categories:

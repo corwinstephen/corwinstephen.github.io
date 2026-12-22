@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /assets/img/blog/dig-a-pond-trench.jpg
 title: "I've decided to dig a pond"
 date: 2026-11-3 20:40:00 -0800
 tags: [water]

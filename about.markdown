@@ -1,5 +1,6 @@
 ---
 layout: page
+image: /assets/og/home.png
 title: About
 permalink: /about/
 ---

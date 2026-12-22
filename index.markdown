@@ -3,6 +3,7 @@
 # To modify the layout, see https://jekyllrb.com/docs/themes/#overriding-theme-defaults
 
 layout: home
+image: /assets/og/home.png
 ---
 
 - [Plastics Podcast](https://plasticspod.org)

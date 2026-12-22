@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /assets/img/blog/slop-websites-forest.jpg
 title: "On making websites with Claude"
 date: 2026-12-9 10:00:00 -0800
 categories:

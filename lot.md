@@ -1,5 +1,6 @@
 ---
 layout: page
+image: /assets/og/lot.jpg
 title: An empty lot
 ---
 {% assign photos = site.static_files | where_exp: "file", "file.path contains '/assets/img/lot/'" %}

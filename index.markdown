@@ -15,3 +15,4 @@ layout: home
 - [The Bells](/the-bells/)
 - [An empty lot](./lot)
 - [Compositions](./odds_and_ends)
+- [Shoji](./shoji)

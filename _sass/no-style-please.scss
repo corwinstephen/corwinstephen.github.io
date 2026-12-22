@@ -226,7 +226,7 @@ li {
   .site-nav {
     align-self: center;
     width: max-content;
-    font-size: min(1em, 3.35vw);
+    font-size: min(1em, 3vw);
 
     a { color: black; }
   }
@@ -361,5 +361,70 @@ ul {
     height: auto;
 
     &:not([width]) { aspect-ratio: auto 3 / 4; }
+  }
+}
+
+.shoji {
+  max-width: 46rem;
+  margin: 0 auto 3rem;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+
+  p {
+    max-width: 22.5rem;
+    margin: 0 auto 2rem;
+  }
+
+  figure {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0 0 clamp(3rem, 9vw, 6rem);
+  }
+
+  img {
+    width: 100%;
+    margin: 0;
+  }
+
+  .shoji-top figcaption { grid-row: 1; }
+  .shoji-bottom { text-align: right; }
+
+  .shoji-right { margin-left: auto; }
+
+  @media (min-width: 40rem) {
+    .shoji-left, .shoji-right {
+      position: relative;
+      max-width: 32rem;
+      padding-inline: 2.5rem;
+
+      figcaption {
+        position: absolute;
+        writing-mode: vertical-rl;
+        top: 0;
+        bottom: 0;
+        text-wrap: balance;
+      }
+    }
+
+    .shoji-right figcaption { left: calc(100% - 2.1rem); }
+
+    .shoji-left figcaption {
+      right: calc(100% - 2.1rem);
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.lot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, min(100%, 156px));
+  justify-content: center;
+  gap: 3px;
+  margin-inline: -2rem; // Extend through the page wrapper's padding.
+
+  img {
+    width: 100%;
+    height: auto;
+    margin: 0;
   }
 }

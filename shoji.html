@@ -1,0 +1,24 @@
+---
+layout: page
+title: Shoji
+captions:
+  - My intention for this project was to use paper made from local plants in place of washi (mulberry paper), which is traditional.
+  - There's a woman here on the island who makes beautiful paper from daphne
+  - Her operation is small and this season was a short one for her. I unfortunately wasn't able to source enough from her this year.
+  - That's okay. The Japanese aesthetic is built around accepting things as they are.
+  - I will try again next year.
+---
+{% assign photos = site.static_files | where_exp: "file", "file.path contains '/assets/img/shoji/'" | sort: "path" %}
+<div class="shoji">
+  {% for caption in page.captions %}
+    {% assign photo = photos[forloop.index0] %}
+    {% if photo %}
+      <figure class="shoji-{% cycle 'bottom', 'right', 'top', 'left', 'bottom' %}">
+        <img src="{{ photo.path | relative_url }}" alt="Shoji, view {{ forloop.index }}"{% unless forloop.first %} loading="lazy"{% endunless %}>
+        <figcaption>{{ caption | escape }}</figcaption>
+      </figure>
+    {% else %}
+      <p>{{ caption | escape }}</p>
+    {% endif %}
+  {% endfor %}
+</div>

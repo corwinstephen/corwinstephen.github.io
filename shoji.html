@@ -1,24 +1,34 @@
 ---
 layout: page
 title: Shoji
-captions:
-  - My intention for this project was to use paper made from local plants in place of washi (mulberry paper), which is traditional.
-  - There's a woman here on the island who makes beautiful paper from daphne
-  - Her operation is small and this season was a short one for her. I unfortunately wasn't able to source enough from her this year.
-  - That's okay. The Japanese aesthetic is built around accepting things as they are.
-  - I will try again next year.
+photos:
+  - file: DSC03152.jpg
+    edge: bottom
+    alt: Sunlight falling across a sheet of paper on a wooden table
+    caption: My intention for this project was to use paper made from local plants in place of washi (mulberry paper), which is traditional.
+  - file: DSC03173.jpg
+    edge: right
+    alt: A roll of translucent paper beside a paper-covered frame
+    caption: There's a woman here on the island who makes beautiful paper from daphne
+  - file: DSC03208.jpg
+    edge: top
+    alt: A wooden shoji screen hanging in a sunlit window
+    caption: Her operation is small and this season was a short one for her. I unfortunately wasn't able to source enough from her this year.
+  - file: DSC03219.jpg
+    edge: left
+    alt: An angled view of light and shadow across the wooden lattice
+    caption: That's okay. The Japanese aesthetic is built around accepting things as they are.
+  - file: DSC03226.jpg
+    edge: bottom
+    alt: A close view of the wooden joint and the texture of the backlit paper
+    caption: I will try again next year.
 ---
-{% assign photos = site.static_files | where_exp: "file", "file.path contains '/assets/img/shoji/'" | sort: "path" %}
 <div class="shoji">
-  {% for caption in page.captions %}
-    {% assign photo = photos[forloop.index0] %}
-    {% if photo %}
-      <figure class="shoji-{% cycle 'bottom', 'right', 'top', 'left', 'bottom' %}">
-        <img src="{{ photo.path | relative_url }}" alt="Shoji, view {{ forloop.index }}"{% unless forloop.first %} loading="lazy"{% endunless %}>
-        <figcaption>{{ caption | escape }}</figcaption>
-      </figure>
-    {% else %}
-      <p>{{ caption | escape }}</p>
-    {% endif %}
+  {% for photo in page.photos %}
+    <figure class="shoji-{{ photo.edge }}">
+      <img src="{{ '/assets/img/shoji/' | append: photo.file | relative_url }}"
+           width="2048" height="1365" alt="{{ photo.alt | escape }}"{% unless forloop.first %} loading="lazy"{% endunless %}>
+      <figcaption>{{ photo.caption | escape }}</figcaption>
+    </figure>
   {% endfor %}
 </div>

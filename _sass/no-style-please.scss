@@ -370,11 +370,6 @@ ul {
   font-size: 0.6875rem;
   line-height: 1.4;
 
-  p {
-    max-width: 22.5rem;
-    margin: 0 auto 2rem;
-  }
-
   figure {
     display: grid;
     gap: 0.4rem;
@@ -383,6 +378,7 @@ ul {
 
   img {
     width: 100%;
+    height: auto;
     margin: 0;
   }
 
@@ -390,12 +386,12 @@ ul {
   .shoji-bottom { text-align: right; }
 
   .shoji-right { margin-left: auto; }
+  .shoji-left figcaption { grid-row: 1; }
 
-  @media (min-width: 40rem) {
+  @media (min-width: 23rem) {
     .shoji-left, .shoji-right {
       position: relative;
       max-width: 32rem;
-      padding-inline: 2.5rem;
 
       figcaption {
         position: absolute;
@@ -406,10 +402,12 @@ ul {
       }
     }
 
-    .shoji-right figcaption { left: calc(100% - 2.1rem); }
+    .shoji-right { margin-right: 2.5rem; }
+    .shoji-left { margin-left: 2.5rem; }
+    .shoji-right figcaption { left: calc(100% + 0.4rem); }
 
     .shoji-left figcaption {
-      right: calc(100% - 2.1rem);
+      right: calc(100% + 0.4rem);
       transform: rotate(180deg);
     }
   }

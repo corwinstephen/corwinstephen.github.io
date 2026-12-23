@@ -3,6 +3,9 @@ layout: default
 ---
 
 <article class="post">
+  {% if page.slug == "creation-and-consumption" %}
+    {% include meander.html %}
+  {% endif %}
   {% include page-header.html post=true %}
 
   {{ content }}

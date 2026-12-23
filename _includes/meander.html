@@ -1,0 +1,99 @@
+<style>
+  @media (max-width: 40rem) {
+    .post.meander {
+      --post-col: min(17.5rem, 100vw - 4rem);
+      --post-img-shift: min(2.5rem, (100vw - var(--post-col)) / 2);
+    }
+  }
+</style>
+<script>
+  (() => {
+    if (new URLSearchParams(location.search).has("straight")) return;
+
+    const article = document.querySelector(".post");
+    article.style.visibility = "hidden";
+    let paragraphs;
+    const lines = [];
+    article.classList.add("meander");
+
+    // Measure native line breaks before moving each line as a single unit.
+    function measure() {
+      lines.length = 0;
+      paragraphs.forEach(p => p.replaceChildren(p.textContent));
+      const range = document.createRange();
+      for (const p of paragraphs) {
+        const node = p.firstChild;
+        let previous;
+        for (const word of node.data.matchAll(/\S+\s*/g)) {
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + 1);
+          const y = range.getBoundingClientRect().top;
+          if (y !== previous) {
+            const span = document.createElement("span");
+            span.style.position = "relative";
+            lines.push({ p, span });
+            previous = y;
+          }
+          lines.at(-1).span.textContent += word[0];
+        }
+      }
+      paragraphs.forEach(p => p.replaceChildren());
+      lines.forEach(({ p, span }) => p.append(span));
+    }
+
+    // Keep the same turns through font loading and resizing, until the next visit.
+    const turns = [];
+    function turn(i) {
+      return turns[i] ??= { reach: Math.random(), pace: Math.random() };
+    }
+
+    function bend() {
+      const lineHeight = parseFloat(getComputedStyle(article).lineHeight);
+      const room = (article.parentElement.clientWidth - article.offsetWidth) / 2;
+      const limit = Math.max(0, room - 16);
+      const drift = Math.min(12, limit / 5);
+      const intensity = 0.75;
+      let direction = turn(0).reach < 0.5 ? -1 : 1;
+      let from = 0;
+      let to = from;
+      let start = 0, end = 0, i = 0;
+      const first = lines[0].span.offsetTop;
+      const offsets = lines.map(({ span }) => {
+        const distance = (span.offsetTop - first) / lineHeight;
+        while (distance >= end) {
+          const { reach: extent, pace } = turn(++i);
+          start = end;
+          from = to;
+          // Favor small bends. The viewport only bounds the occasional wider turn.
+          to = direction * Math.min(limit, intensity * drift * (0.5 - Math.log1p(-extent)));
+          direction *= -1;
+          end += Math.max(22 + pace * 16, Math.abs(to - from) / (1.5 * intensity));
+        }
+        const t = (distance - start) / (end - start);
+        return from + (to - from) * t * t * (3 - 2 * t);
+      });
+      lines.forEach(({ span }, i) => span.style.left = offsets[i] + "px");
+    }
+
+    let width;
+    function update() {
+      if (width !== article.clientWidth) {
+        width = article.clientWidth;
+        measure();
+      }
+      bend();
+    }
+    window.addEventListener("load", async () => {
+      try {
+        await document.fonts.ready;
+        await Promise.allSettled([...article.querySelectorAll("img")].map(img => img.decode()));
+        paragraphs = [...article.querySelectorAll("p")].filter(p => !p.children.length);
+        update();
+        new ResizeObserver(update).observe(article);
+        window.addEventListener("resize", update);
+      } finally {
+        article.style.removeProperty("visibility");
+      }
+    }, { once: true });
+  })();
+</script>

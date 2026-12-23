@@ -12,33 +12,53 @@
 
     const article = document.querySelector(".post");
     article.style.visibility = "hidden";
-    let paragraphs;
+    const paragraphs = article.getElementsByTagName("p");
     const lines = [];
     article.classList.add("meander");
 
-    // Measure native line breaks before moving each line as a single unit.
+    // Measure text nodes independently so links and emphasis stay intact.
     function measure() {
+      for (const { span } of lines) {
+        if (span.hasAttribute("data-line")) span.replaceWith(span.textContent);
+      }
       lines.length = 0;
-      paragraphs.forEach(p => p.replaceChildren(p.textContent));
+      for (const p of paragraphs) p.normalize();
+
       const range = document.createRange();
+      const replacements = new Map();
       for (const p of paragraphs) {
-        const node = p.firstChild;
-        let previous;
-        for (const word of node.data.matchAll(/\S+\s*/g)) {
-          range.setStart(node, word.index);
-          range.setEnd(node, word.index + 1);
-          const y = range.getBoundingClientRect().top;
-          if (y !== previous) {
-            const span = document.createElement("span");
-            span.style.position = "relative";
-            lines.push({ p, span });
-            previous = y;
+        if (p.matches(".ideaspace-line")) {
+          // The animation measures the caption itself to position its ending.
+          p.style.position = "relative";
+          lines.push({ span: p });
+          continue;
+        }
+        const quote = p.closest("blockquote");
+        const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const node = walker.currentNode;
+          if (!node.data.trim()) continue;
+          const spans = [];
+          let previous;
+          for (const word of node.data.matchAll(/\s*\S+\s*/g)) {
+            const start = word.index + word[0].search(/\S/);
+            range.setStart(node, start);
+            range.setEnd(node, start + 1);
+            const y = range.getBoundingClientRect().top;
+            if (y !== previous) {
+              const span = document.createElement("span");
+              span.dataset.line = "";
+              span.style.position = "relative";
+              spans.push(span);
+              lines.push({ span, quote });
+              previous = y;
+            }
+            spans.at(-1).textContent += word[0];
           }
-          lines.at(-1).span.textContent += word[0];
+          replacements.set(node, spans);
         }
       }
-      paragraphs.forEach(p => p.replaceChildren());
-      lines.forEach(({ p, span }) => p.append(span));
+      for (const [node, spans] of replacements) node.replaceWith(...spans);
     }
 
     // Keep the same turns through font loading and resizing, until the next visit.
@@ -48,6 +68,7 @@
     }
 
     function bend() {
+      if (!lines.length) return;
       const lineHeight = parseFloat(getComputedStyle(article).lineHeight);
       const room = (article.parentElement.clientWidth - article.offsetWidth) / 2;
       const limit = Math.max(0, room - 16);
@@ -57,9 +78,9 @@
       let from = 0;
       let to = from;
       let start = 0, end = 0, i = 0;
-      const first = lines[0].span.offsetTop;
-      const offsets = lines.map(({ span }) => {
-        const distance = (span.offsetTop - first) / lineHeight;
+      const first = lines[0].span.getBoundingClientRect().top;
+      const offsets = lines.map(({ span, quote }) => {
+        const distance = (span.getBoundingClientRect().top - first) / lineHeight;
         while (distance >= end) {
           const { reach: extent, pace } = turn(++i);
           start = end;
@@ -70,7 +91,8 @@
           end += Math.max(22 + pace * 16, Math.abs(to - from) / (1.5 * intensity));
         }
         const t = (distance - start) / (end - start);
-        return from + (to - from) * t * t * (3 - 2 * t);
+        const x = from + (to - from) * t * t * (3 - 2 * t);
+        return quote ? Math.max(-10, Math.min(10, x)) : x;
       });
       lines.forEach(({ span }, i) => span.style.left = offsets[i] + "px");
     }
@@ -87,7 +109,6 @@
       try {
         await document.fonts.ready;
         await Promise.allSettled([...article.querySelectorAll("img")].map(img => img.decode()));
-        paragraphs = [...article.querySelectorAll("p")].filter(p => !p.children.length);
         update();
         new ResizeObserver(update).observe(article);
         window.addEventListener("resize", update);
